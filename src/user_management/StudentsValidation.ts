@@ -3,12 +3,11 @@ import type { FormEvent } from "react";
 export function validateStudentForm(
   event: FormEvent<HTMLFormElement>
 ) {
-  // Prevent the form from refreshing the page
+  // Prevent the form from refreshing
   event.preventDefault();
 
   console.log("Validation function is running!");
 
-  // Get the form fields
   const form = event.currentTarget;
 
   const firstName = (
@@ -27,15 +26,16 @@ export function validateStudentForm(
     form.querySelector("#studentEmail") as HTMLInputElement
   ).value.trim();
 
-  // Names and major may contain letters, spaces,
-  // hyphens, and apostrophes
+  const studentYear = String(
+    new FormData(form).get("studentYear") ?? ""
+  );
+
+  // Validation patterns
   const namePattern = /^[A-Za-z '-]+$/;
 
-  // Email must have 2-3 letters, 3 digits, and
-  // the Marietta College email domain
-  const emailPattern = /^[A-Za-z]{2,3}[0-9]{3}@marietta\.edu$/;
+  const emailPattern =
+    /^[A-Za-z]{2,3}[0-9]{3}@marietta\.edu$/;
 
-  // Store errors
   const errors: string[] = [];
 
   // Validate first name
@@ -54,6 +54,14 @@ export function validateStudentForm(
     errors.push(
       "Student's Last Name may only contain letters, spaces, hyphens, and apostrophes."
     );
+  }
+
+  // Validate class year
+  if (
+    !["Freshman", "Sophomore", "Junior", "Senior"]
+      .includes(studentYear)
+  ) {
+    errors.push("Please select a valid class year.");
   }
 
   // Validate major (optional)
@@ -75,14 +83,23 @@ export function validateStudentForm(
     );
   }
 
-  // Show errors or success
+  // Return validation errors
   if (errors.length > 0) {
-    alert(
-      "Please correct the following errors:\n\n" +
-        errors.join("\n")
-    );
-    return;
+    return {
+      valid: false as const,
+      errors: errors
+    };
   }
 
-  alert("Student information passed validation!");
+  // Return validated student information
+  return {
+    valid: true as const,
+    student: {
+      firstName: firstName,
+      lastName: lastName,
+      classRank: studentYear,
+      email: studentEmail,
+      major: studentMajor || undefined
+    }
+  };
 }

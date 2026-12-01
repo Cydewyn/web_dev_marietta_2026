@@ -27,7 +27,9 @@ export function validateInstructorForm(
     form.querySelector("#instructorEmail") as HTMLInputElement
   ).value.trim();
 
-  // Rank is a select list, so it needs no validation
+  const rank = String(
+    new FormData(form).get("instructorRank") ?? ""
+  );
 
   // Names and department may contain letters, spaces,
   // hyphens, and apostrophes
@@ -65,6 +67,18 @@ export function validateInstructorForm(
     );
   }
 
+  // Validate instructor rank
+  if (
+    ![
+      "Instructor",
+      "Assistant Professor",
+      "Associate Professor",
+      "Professor"
+    ].includes(rank)
+  ) {
+    errors.push("Please select a valid instructor rank.");
+  }
+
   // Validate email
   if (email === "") {
     errors.push("Instructor's Email Address is required.");
@@ -74,14 +88,23 @@ export function validateInstructorForm(
     );
   }
 
-  // Show errors or success
+  // Return validation errors
   if (errors.length > 0) {
-    alert(
-      "Please correct the following errors:\n\n" +
-        errors.join("\n")
-    );
-    return;
+    return {
+      valid: false as const,
+      errors: errors
+    };
   }
 
-  alert("Instructor information passed validation!");
+  // Return validated instructor information
+  return {
+    valid: true as const,
+    instructor: {
+      firstName: firstName,
+      lastName: lastName,
+      department: department || undefined,
+      rank: rank,
+      email: email
+    }
+  };
 }

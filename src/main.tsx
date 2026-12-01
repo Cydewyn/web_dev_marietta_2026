@@ -1,5 +1,4 @@
 import React, { StrictMode, useState } from "react";
-import { createRoot , hydrateRoot} from "react-dom/client";
 import "./index.css";
 
 import {
@@ -29,51 +28,49 @@ import {
 import MenuIcon from "@mui/icons-material/Menu";
 import HelpIcon from "@mui/icons-material/Help";
 
-// Import Pages
+// Home Page
 import Home from "./Home";
+
+// Existing Management Pages
 import { ManageCourses } from "./main_pages/ManageCourses";
 import { ManageInstructors } from "./main_pages/ViewInstructors";
 import { ManageStudents } from "./main_pages/ViewStudents";
+
+// Student Management Pages
+import EnrollStudent from "./user_management/Students";
+import AddInstructor from "./user_management/Instructors";
+import ViewStudents from "./user_management/ViewStudents";
+
+// Course Management Pages
+import AddCourse from "./course_management/AddCourse";
+import RegisterCourse from "./course_management/RegisterCourse";
+import DropCourse from "./course_management/DropCourse";
+import ViewCourses from "./course_management/ViewCourses";
+
+// Manual Page
 import Manual from "./manual/Manual";
 
-// DarkMode Theme
+// Dark Mode Theme
 const DarkMode = createTheme({
   palette: {
     mode: "dark",
+
     primary: {
       main: "#90caf9",
     },
+
     secondary: {
       main: "#273642",
     },
+
     background: {
       default: "#121212",
       paper: "#1e1e1e",
     },
+
     text: {
       primary: "#ffffff",
       secondary: "#b0b0b0",
-    },
-  },
-});
-
-// LightMode Theme
-const LightMode = createTheme({
-  palette: {
-    mode: "light",
-    primary: {
-      main: "#6fa1ca",
-    },
-    secondary: {
-      main: "#344b5e",
-    },
-    background: {
-      default: "#ffffff",
-      paper: "#e0e0e0",
-    },
-    text: {
-      primary: "#000000",
-      secondary: "#212121",
     },
   },
 });
@@ -85,116 +82,175 @@ const navigationLinks = [
     path: "/",
   },
   {
-    label: "Manage Students",
-    path: "/student_management",
+    label: "Enroll Student",
+    path: "/enroll_student",
   },
   {
-    label: "Manage Instructors",
-    path: "/instructor_management",
+    label: "Add Instructor",
+    path: "/add_instructor",
   },
   {
-    label: "Manage Courses",
-    path: "/course_management",
+    label: "Add Course",
+    path: "/add_course",
+  },
+  {
+    label: "Register Course",
+    path: "/register_course",
+  },
+  {
+    label: "Drop Course",
+    path: "/drop_course",
+  },
+  {
+    label: "View Courses",
+    path: "/view_courses",
+  },
+  {
+    label: "View Students",
+    path: "/view_students",
+  },
+  {
+    label: "Manual",
+    path: "/manual",
   },
 ];
 
 // Main Application
 export function Main() {
+
   const [menuAnchor, setMenuAnchor] =
     useState<null | HTMLElement>(null);
 
   const location = useLocation();
 
+  // Open mobile navigation
   const handleMenuOpen = (
     event: React.MouseEvent<HTMLElement>
   ) => {
     setMenuAnchor(event.currentTarget);
   };
 
+  // Close mobile navigation
   const handleMenuClose = () => {
     setMenuAnchor(null);
   };
 
   return (
-    
+
     <Box
       sx={{
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        bgcolor: "background.primary",
+        bgcolor: "background.default",
+        color: "text.primary",
       }}
     >
-      <Header/>
+
       {/* Navigation Bar */}
+
       <AppBar
         position="fixed"
         sx={{
-          bgcolor: "background.secondary",
+          bgcolor: "secondary.main",
+          color: "text.primary",
         }}
       >
+
         <Toolbar>
 
           {/* Desktop Navigation */}
+
           <Box
             sx={{
               display: {
                 xs: "none",
-                md: "flex",
+                lg: "flex",
               },
               gap: 0.5,
               alignItems: "center",
-              ml: "auto",
-                mr: "auto",
+              justifyContent: "center",
+              width: "100%",
             }}
           >
+
             {navigationLinks.map((link) => (
+
               <Button
                 key={link.path}
                 component={RouterLink}
                 to={link.path}
                 color="primary"
                 sx={{
+                  fontSize: "0.8rem",
+
                   fontWeight:
                     location.pathname === link.path
                       ? "bold"
                       : "normal",
+
                   borderBottom:
                     location.pathname === link.path
                       ? "2px solid"
                       : "2px solid transparent",
+
                   borderRadius: 0,
                   whiteSpace: "nowrap",
                 }}
               >
+
                 {link.label}
+
               </Button>
+
             ))}
+
           </Box>
 
           {/* Mobile Navigation */}
+
           <Box
             sx={{
               display: {
-                xs: "block",
-                md: "none",
+                xs: "flex",
+                lg: "none",
               },
+              alignItems: "center",
+              width: "100%",
             }}
           >
+
             <IconButton
               color="inherit"
               aria-label="Open navigation menu"
               onClick={handleMenuOpen}
             >
+
               <MenuIcon />
+
             </IconButton>
+
+            <Typography
+              variant="h6"
+              sx={{
+                ml: 2,
+                fontSize: {
+                  xs: "0.9rem",
+                  sm: "1.1rem",
+                },
+              }}
+            >
+              Course Registration System
+            </Typography>
 
             <Menu
               anchorEl={menuAnchor}
               open={Boolean(menuAnchor)}
               onClose={handleMenuClose}
             >
+
               {navigationLinks.map((link) => (
+
                 <MenuItem
                   key={link.path}
                   component={RouterLink}
@@ -204,66 +260,141 @@ export function Main() {
                   }
                   onClick={handleMenuClose}
                 >
+
                   {link.label}
+
                 </MenuItem>
+
               ))}
+
             </Menu>
+
           </Box>
+
         </Toolbar>
+
       </AppBar>
 
+      {/* Prevent fixed navigation from covering content */}
+
+      <Toolbar />
+
+      {/* Website Header */}
+
+      <Header />
+
       {/* Main Page Content */}
+
       <Container
         component="main"
         maxWidth="xl"
         sx={{
           flexGrow: 1,
           py: 4,
-          color:"text.primary",
-          bgcolor:"background.primary",
+          color: "text.primary",
+          bgcolor: "background.default",
         }}
       >
+
         <Routes>
+
           {/* Home */}
+
           <Route
             path="/"
             element={<Home />}
           />
 
           {/* Enroll Student */}
+
+          <Route
+            path="/enroll_student"
+            element={<EnrollStudent />}
+          />
+
+          {/* Add Instructor */}
+
+          <Route
+            path="/add_instructor"
+            element={<AddInstructor />}
+          />
+
+          {/* Add Course */}
+
+          <Route
+            path="/add_course"
+            element={<AddCourse />}
+          />
+
+          {/* Register Course */}
+
+          <Route
+            path="/register_course"
+            element={<RegisterCourse />}
+          />
+
+          {/* Drop Course */}
+
+          <Route
+            path="/drop_course"
+            element={<DropCourse />}
+          />
+
+          {/* View Courses */}
+
+          <Route
+            path="/view_courses"
+            element={<ViewCourses />}
+          />
+
+          {/* View Students */}
+
+          <Route
+            path="/view_students"
+            element={<ViewStudents />}
+          />
+
+          {/* Existing Student Management Page */}
+
           <Route
             path="/student_management"
             element={<ManageStudents />}
           />
 
-          {/* Add Instructor */}
+          {/* Existing Instructor Management Page */}
+
           <Route
             path="/instructor_management"
             element={<ManageInstructors />}
           />
 
-          {/* Add Course */}
+          {/* Existing Course Management Page */}
+
           <Route
             path="/course_management"
             element={<ManageCourses />}
           />
 
           {/* Manual */}
+
           <Route
             path="/manual"
             element={<Manual />}
           />
 
           {/* Page Not Found */}
+
           <Route
             path="*"
             element={
+
               <Paper
                 sx={{
                   p: 4,
                   textAlign: "center",
                 }}
               >
+
                 <Typography
                   variant="h5"
                   gutterBottom
@@ -282,22 +413,28 @@ export function Main() {
                 >
                   Return Home
                 </Button>
+
               </Paper>
+
             }
           />
+
         </Routes>
+
       </Container>
 
       {/* Footer */}
+
       <Box
         component="footer"
         sx={{
-          bgcolor: "background.primary",
+          bgcolor: "background.default",
           color: "text.primary",
           textAlign: "center",
           p: 2,
         }}
       >
+
         <Typography variant="body2">
           Course Registration System
         </Typography>
@@ -305,9 +442,11 @@ export function Main() {
         <Typography variant="caption">
           Collin Gladen | Ian Hufford | Claire Line
         </Typography>
+
       </Box>
 
       {/* Help Button */}
+
       <Button
         component={RouterLink}
         to="/manual"
@@ -323,33 +462,66 @@ export function Main() {
       >
         Help
       </Button>
+
     </Box>
+
   );
 }
 
+// Application Theme and Router
 export function App() {
-  var activeTheme;
-  //var darkModeOn = window.matchMedia("(prefers-color-scheme: dark)");
-  //var lightModeOn = window.matchMedia("(prefers-color-scheme: light)")
-  activeTheme = DarkMode;
+
   return (
+
     <StrictMode>
-      <ThemeProvider theme={activeTheme}>
+
+      <ThemeProvider theme={DarkMode}>
+
         <CssBaseline />
+
         <BrowserRouter>
-          <Main/>
+
+          <Main />
+
         </BrowserRouter>
+
       </ThemeProvider>
+
     </StrictMode>
-  )
+
+  );
 }
 
+// Website Header
 function Header() {
+
   return (
-    <>
-      <Typography variant="h1" sx={{fontSize: {xs: 24, sm: 36, md: 50}, pb: 1, color:"text.primary"}}>Course and Student Management System</Typography>
-    </>
-  )
+
+    <Box
+      sx={{
+        textAlign: "center",
+        pt: 3,
+        pb: 1,
+        px: 2,
+      }}
+    >
+
+      <Typography
+        variant="h1"
+        sx={{
+          fontSize: {
+            xs: 24,
+            sm: 36,
+            md: 50,
+          },
+          color: "text.primary",
+          fontWeight: "bold",
+        }}
+      >
+        Course and Student Management System
+      </Typography>
+
+    </Box>
+
+  );
 }
-
-

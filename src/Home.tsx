@@ -3,7 +3,7 @@ import { Card, Box, Button, Dialog,DialogTitle, DialogContent,DialogContentText,
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import './index.css';
-import * as API from "../api";
+import * as API from "./api";
 import { makeInstructor, type Student, makeCourse } from '../types';
 
 export default function Home() {
